@@ -6,3 +6,8 @@ dist/
 out/
 *.kicad_sch-bak
 fp-info-cache
+
+# packages made by --package
+examples/*/
+examples/*.zip
+examples/*.kicad_sch

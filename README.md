@@ -25,9 +25,48 @@ command with `--check` and KiCad's command-line tool reads it back for you.
 Other commands:
 
 ```bash
+schematool scan           # which schematic tools are installed, and their versions
 schematool parts          # every part schematool knows
 schematool show bme280    # a part's friendly pin names and buses
 ```
+
+## Which schematic tools work
+
+`schematool scan` looks for these tools in their usual install folders, asks
+each one for its version where it can, and says how it works with schematool:
+
+| Tool | How it works with schematool |
+| --- | --- |
+| KiCad 7, 8, 9 | Opens the files directly. `--check` uses it; KiCad 8+ also runs ERC |
+| KiCad 6 or older | Too old: can't open KiCad 7 format files |
+| EasyEDA Pro | Imports the KiCad project zip from `--package` (File > Import > KiCad) |
+| Autodesk Fusion | Imports the KiCad project (Data Panel > Upload > KiCad Design Files) |
+| Altium Designer | Imports the KiCad project with the KiCad Importer extension |
+| LibrePCB, Lepton EDA | Found by the scan, but no way to hand them a design yet |
+| ngspice | Found by the scan; a SPICE export for simulation is planned |
+
+The three importers come from each tool's own documentation and haven't been
+tested with schematool files yet.
+
+```bash
+schematool scan                      # installed tools only
+schematool scan --all                # include tools that weren't found
+schematool scan --json               # for scripts
+schematool scan --require kicad>=8   # exit code 1 if not met, handy in CI
+```
+
+`--require` takes `>=`, `>`, `==`, `<=` and `<`, and can be given more than
+once. `--check` always uses the newest KiCad 7+ the scan finds.
+
+To make a project another tool can import:
+
+```bash
+schematool build examples/weather-node.yaml --package
+# writes examples/weather-node/ (.kicad_pro + .kicad_sch) and examples/weather-node.zip
+```
+
+To teach the scan a new tool, add a `ToolSpec` to `TOOLS` in
+`src/schematool/tools.py`.
 
 ## Describing a circuit in YAML
 
@@ -137,7 +176,8 @@ set `SCHEMATOOL_SYMBOL_DIR` if yours are somewhere else.
 
 ## Checking
 
-`--check` needs KiCad's command-line tool, `kicad-cli`, on your PATH.
+`--check` needs KiCad's command-line tool, `kicad-cli`. schematool finds it on
+your PATH or in KiCad's usual install folder (run `schematool scan` to see which one).
 
 - **KiCad 7 and newer:** KiCad reads the file back and lists every
   connection; schematool confirms they match the description.
@@ -162,3 +202,5 @@ pytest
 - Plain-English input that turns a sentence into the YAML above, always shown
   back for approval before anything is drawn.
 - Footprints and a first PCB, through to Gerber files for ordering boards.
+- More tools: a SPICE netlist for ngspice, and testing the EasyEDA Pro,
+  Fusion and Altium imports with real files.

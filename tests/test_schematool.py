@@ -87,3 +87,12 @@ def test_two_names_on_one_net_is_an_error():
     b.net("A", r.a)
     with pytest.raises(DesignError):
         b.net("B", r.a)
+
+
+def test_package_writes_project_and_zip(tmp_path):
+    import zipfile
+    from schematool.package import write_package
+    board = load_board(EXAMPLES / "usb-power.yaml")
+    _, zip_path = write_package(board, tmp_path / "usb-power")
+    names = zipfile.ZipFile(zip_path).namelist()
+    assert names == ["usb-power/usb-power.kicad_pro", "usb-power/usb-power.kicad_sch"]

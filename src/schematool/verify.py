@@ -12,7 +12,7 @@ Two checks, both using ``kicad-cli`` (KiCad's command-line tool):
 from __future__ import annotations
 
 import json
-import shutil
+from functools import lru_cache
 import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
@@ -21,8 +21,12 @@ from pathlib import Path
 from .board import Design
 
 
+@lru_cache(maxsize=1)
 def kicad_cli() -> str | None:
-    return shutil.which("kicad-cli")
+    """The newest KiCad 7+ command-line tool on this computer, if any."""
+    from .tools import best_kicad_cli
+    best = best_kicad_cli()
+    return best.path if best else None
 
 
 def _run(args: list[str]) -> subprocess.CompletedProcess:
