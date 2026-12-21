@@ -1,0 +1,29 @@
+name: pico
+description: Raspberry Pi Pico / Pico W / Pico 2 (40-pin dev board, pins in board order).
+ref: U
+module:
+  left: [GP0, GP1, GND, GP2, GP3, GP4, GP5, GND, GP6, GP7, GP8, GP9, GND,
+         GP10, GP11, GP12, GP13, GND, GP14, GP15]
+  right: [VBUS, VSYS, GND, 3V3_EN, 3V3(OUT), ADC_VREF, GP28, AGND, GP27, GP26,
+          RUN, GP22, GND, GP21, GP20, GP19, GP18, GND, GP17, GP16]
+  pin_types:
+    GND: passive
+    AGND: passive
+    VBUS: passive
+    VSYS: passive
+    3V3(OUT): power_out
+    ADC_VREF: passive
+    3V3_EN: input
+    RUN: input
+aliases:
+  gnd: GND
+  3v3: 3V3(OUT)
+  vbus: VBUS
+  5v: VBUS
+  vsys: VSYS
+groups:
+  i2c: {sda: GP4, scl: GP5}
+  uart: {tx: GP0, rx: GP1}
+  spi: {sck: GP18, mosi: GP19, miso: GP16, cs: GP17}
+notes:
+  - The Pico's 3V3(OUT) pin can supply about 300 mA to other parts.

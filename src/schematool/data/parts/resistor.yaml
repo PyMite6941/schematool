@@ -1,0 +1,7 @@
+name: resistor
+description: Resistor. Limits current, for example in front of an LED.
+symbol: Device:R
+ref: R
+value: 10k
+footprint: Resistor_SMD:R_0805_2012Metric
+aliases: {a: "1", b: "2"}

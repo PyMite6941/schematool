@@ -1,0 +1,8 @@
+name: ldo-3v3
+description: AMS1117-3.3 regulator. Turns 5 V into 3.3 V (up to about 800 mA).
+symbol: Regulator_Linear:AMS1117-3.3
+ref: U
+aliases: {vin: VI, vout: VO, gnd: GND}
+extras:
+  - {part: capacitor, value: 10u, between: [vin, gnd], why: input capacitor the regulator needs to stay stable}
+  - {part: capacitor, value: 22u, between: [vout, gnd], why: output capacitor the regulator needs to stay stable}

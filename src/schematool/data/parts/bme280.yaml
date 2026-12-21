@@ -1,0 +1,20 @@
+name: bme280
+description: Bosch BME280 temperature, humidity and pressure sensor chip (I2C).
+symbol: Sensor:BME280
+ref: U
+aliases:
+  vdd: [VDD, VDDIO]
+  gnd: GND
+  sda: SDI
+  scl: SCK
+groups:
+  i2c: {sda: SDI, scl: SCK}
+ties:
+  CSB: vdd   # CSB high selects I2C mode
+  SDO: gnd   # SDO low sets the I2C address to 0x76
+extras:
+  - {part: capacitor, value: 100n, between: [VDD, gnd], why: decoupling capacitor for VDD}
+  - {part: capacitor, value: 100n, between: [VDDIO, gnd], why: decoupling capacitor for VDDIO}
+notes:
+  - Wired for I2C mode at address 0x76 (CSB to VDD, SDO to GND).
+  - Runs on 3.3 V. Do not connect VDD to 5 V.

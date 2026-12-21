@@ -1,0 +1,7 @@
+name: led
+description: LED. Needs a resistor in series. Current flows anode to cathode.
+symbol: Device:LED
+ref: D
+value: LED
+footprint: LED_SMD:LED_0805_2012Metric
+aliases: {anode: A, cathode: K, plus: A, minus: K}

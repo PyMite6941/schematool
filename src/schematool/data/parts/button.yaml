@@ -1,0 +1,7 @@
+name: button
+description: Push button (momentary). Wire one side to a GPIO and the other to GND.
+symbol: Switch:SW_Push
+ref: SW
+value: Button
+footprint: Button_Switch_THT:SW_PUSH_6mm
+aliases: {a: "1", b: "2"}
