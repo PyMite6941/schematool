@@ -23,7 +23,9 @@ execFileSync(cmd, [...args, "-m", "pip", "install", "--quiet", "--disable-pip-ve
 // when the folder's path has non-English letters in it (seen on Windows, Node 24).
 const out = path.join(vendor, "yaml");
 fs.mkdirSync(out, { recursive: true });
-for (const f of fs.readdirSync(out)) fs.unlinkSync(path.join(out, f));
+for (const f of fs.readdirSync(out, { withFileTypes: true })) {
+  if (f.isFile()) fs.unlinkSync(path.join(out, f.name)); // Python's __pycache__ can stay: it's never packed
+}
 
 // Copy only the Python files. The compiled speed-up fits just this computer,
 // and PyYAML works without it.
