@@ -4,8 +4,8 @@ Describe a circuit, get a KiCad schematic.
 
 You write down which parts you have and how they connect. schematool draws
 the schematic as a real `.kicad_sch` file that opens in KiCad, adds the small
-parts people forget (decoupling capacitors, USB-C resistors, regulator
-capacitors), and then asks KiCad to read the file back to prove every
+parts people forget (decoupling capacitors, I2C pull-ups, USB-C resistors,
+regulator capacitors), warns about likely mistakes, and then asks KiCad to read the file back to prove every
 connection is right.
 
 ```text
@@ -97,6 +97,36 @@ After the dot you can use:
 Using the same net name twice joins those pins into one net. Pins you
 don't mention get a "not connected" mark, so KiCad knows you meant it.
 
+## Helpers and warnings
+
+After reading your description, schematool looks at the whole circuit.
+
+It **adds** small parts that are clearly missing, and says so in the summary:
+
+- 4.7k pull-ups on an I2C bus that has none, to the lowest supply on that bus
+- a 100n decoupling capacitor for each bare chip that doesn't have one
+
+Put `helpers: false` at the top of the YAML (or `Board(..., helpers=False)`)
+to turn this off. A part's own extras are still added.
+
+It **warns** about likely mistakes, but never rewires what you wrote:
+
+- a part on the wrong voltage, like a 3.3 V sensor on 5 V
+- one net with two different voltages
+- a part with no power connected
+- two I2C devices with the same address on one bus
+- more current than a supply can give
+- an LED with no resistor
+- an I2C bus with no pull-ups (when helpers are off)
+
+`schematool build circuit.yaml --strict` exits with code 1 if there are any
+warnings. If a module can change its I2C address, say which one you set:
+`screen2: {part: oled-ssd1306-i2c, address: 0x3D}`.
+
+The current check only counts parts whose files list a current, so LEDs and
+the ESP32-C3 SuperMini's 3.3 V limit aren't covered. Voltages come from the
+part files, or from net names like `5V`, `3V3` and `VBUS`.
+
 ## Describing a circuit in Python
 
 The same thing as code, for loops and reusable blocks:
@@ -151,6 +181,9 @@ module:
 aliases: {gnd: GND, 3v3: VIN}
 groups:
   i2c: {sda: SDA, scl: SCL}
+needs:
+  3v3: {min: 3.0, max: 3.6, ma: 5}   # lets schematool check its power
+i2c_addresses: [0x40]                # the usual one first
 ```
 
 See `src/schematool/parts.py` for every field, including `ties` (pins that
@@ -162,12 +195,14 @@ always come with it).
 1. Read the description (YAML or Python) into a list of parts and nets.
 2. Look up each part in the parts database.
 3. Add each part's extras and ties.
-4. Find unused pins and nets that need a `PWR_FLAG` (KiCad's way of saying
+4. Add missing pull-ups and decoupling, and check for likely mistakes
+   (`src/schematool/rules.py`).
+5. Find unused pins and nets that need a `PWR_FLAG` (KiCad's way of saying
    "this net is powered from outside").
-5. Lay the parts out in rows, picking A4, A3, A2 or A1 paper to fit.
-6. Give every connected pin a short wire and a net label instead of drawing
+6. Lay the parts out in rows, picking A4, A3, A2 or A1 paper to fit.
+7. Give every connected pin a short wire and a net label instead of drawing
    wires between parts. Labels with the same name are connected in KiCad.
-7. Write the file, then (with `--check`) ask KiCad for its netlist and
+8. Write the file, then (with `--check`) ask KiCad for its netlist and
    compare it with what we meant.
 
 Symbols come from KiCad's own libraries, so the result looks like a
@@ -193,12 +228,11 @@ pip install -e ".[test]"
 pytest
 ```
 
+Tests that need KiCad's symbols or `kicad-cli` are skipped if KiCad isn't
+installed. The helper and warning tests always run.
+
 ## What's next
 
-- Helper rules that look at the whole circuit: I2C pull-ups when a bus has
-  none, a regulator when 3.3 V parts sit on 5 V, decoupling for every chip.
-- Checks in plain words: 3.3 V parts on 5 V, two I2C devices with the same
-  address, too much current from one regulator.
 - Plain-English input that turns a sentence into the YAML above, always shown
   back for approval before anything is drawn.
 - Footprints and a first PCB, through to Gerber files for ordering boards.

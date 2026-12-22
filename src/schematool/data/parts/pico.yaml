@@ -27,3 +27,8 @@ groups:
   spi: {sck: GP18, mosi: GP19, miso: GP16, cs: GP17}
 notes:
   - The Pico's 3V3(OUT) pin can supply about 300 mA to other parts.
+supplies:
+  3v3: {volts: 3.3, max_ma: 300}
+  vbus: {volts: 5}
+needs:
+  vsys: {min: 1.8, max: 5.5, optional: true}

@@ -6,3 +6,7 @@ aliases: {vin: VI, vout: VO, gnd: GND}
 extras:
   - {part: capacitor, value: 10u, between: [vin, gnd], why: input capacitor the regulator needs to stay stable}
   - {part: capacitor, value: 22u, between: [vout, gnd], why: output capacitor the regulator needs to stay stable}
+supplies:
+  vout: {volts: 3.3, max_ma: 800}
+needs:
+  vin: {min: 4.6, max: 15}

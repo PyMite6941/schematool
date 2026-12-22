@@ -44,7 +44,7 @@ class PartInstance:
     """One part placed on the board, e.g. the resistor called ``r1``."""
 
     def __init__(self, board: "Board", name: str, part: PartDef, symbol: Symbol,
-                 reference: str, value: str, footprint: str):
+                 reference: str, value: str, footprint: str, i2c_address: int | None = None):
         self.board = board
         self.name = name
         self.part = part
@@ -52,6 +52,8 @@ class PartInstance:
         self.reference = reference
         self.value = value
         self.footprint = footprint
+        self.i2c_address = i2c_address
+        self.helper_for: PartInstance | None = None  # set on a part's own extras
 
     def __getattr__(self, member: str) -> Ref:
         if member.startswith("_"):
@@ -157,8 +159,9 @@ class Board:
     """A circuit you build up part by part, then write as a KiCad schematic."""
 
     def __init__(self, name: str, parts: PartsDB | None = None,
-                 library: SymbolLibrary | None = None):
+                 library: SymbolLibrary | None = None, helpers: bool = True):
         self.name = name
+        self.helpers = helpers  # add missing pull-ups and decoupling, see rules.py
         self.parts = parts or PartsDB()
         self.library = library or SymbolLibrary()
         self.instances: list[PartInstance] = []
@@ -172,8 +175,9 @@ class Board:
 
     # -- adding parts ----------------------------------------------------
     def add(self, part: str, name: str | None = None, value: str | None = None,
-            footprint: str | None = None) -> PartInstance:
+            footprint: str | None = None, address: int | None = None) -> PartInstance:
         pdef = self.parts.get(part)
+        address = _pick_address(pdef, address)
         symbol = self._symbol_for(pdef)
         prefix = pdef.ref
         self._counters[prefix] = self._counters.get(prefix, 0) + 1
@@ -183,7 +187,7 @@ class Board:
             raise DesignError(f"Two parts are both called '{name}'. Give each part its own name.")
         inst = PartInstance(self, name, pdef, symbol, reference,
                             str(value if value is not None else (pdef.value or symbol_value(symbol, pdef))),
-                            footprint or pdef.footprint or symbol.footprint or "")
+                            footprint or pdef.footprint or symbol.footprint or "", address)
         self.instances.append(inst)
         self._by_name[name] = inst
         for pin in symbol.pins:
@@ -202,6 +206,7 @@ class Board:
         if not between or len(between) != 2:
             raise DesignError(f"Part file '{inst.part.name}': each extra needs 'between: [pin, pin]'.")
         helper = self.add(extra["part"], name=f"{inst.name}_extra{i}", value=extra.get("value"))
+        helper.helper_for = inst
         pins = sorted(helper.symbol.pins, key=lambda p: p.number)
         if len(pins) != 2:
             raise DesignError(f"Extra part '{extra['part']}' must have exactly two pins.")
@@ -311,6 +316,9 @@ class Board:
 
     # -- finishing -------------------------------------------------------
     def build(self) -> Design:
+        from .rules import add_helpers, check
+        if self.helpers:
+            add_helpers(self)
         groups: dict[Node, list[tuple[PartInstance, Pin]]] = {}
         unused = []
         for inst in self.instances:
@@ -347,7 +355,9 @@ class Board:
         flags = sorted(n.name for n in nets
                        if any(p.etype == "power_in" for _, p in n.nodes)
                        and not any(p.etype == "power_out" for _, p in n.nodes))
-        return Design(self, list(self.instances), nets, unused, flags, warnings, list(self.notes))
+        design = Design(self, list(self.instances), nets, unused, flags, warnings, list(self.notes))
+        design.warnings += check(design)
+        return design
 
     def write(self, path: str | Path):
         """Lay out the circuit and write it as a ``.kicad_sch`` file."""
@@ -360,6 +370,20 @@ def symbol_value(symbol: Symbol, pdef: PartDef) -> str:
         if isinstance(prop, list) and prop[:2] == ["property", "Value"]:
             return str(prop[2])
     return pdef.name
+
+
+def _pick_address(pdef: PartDef, address: int | str | None) -> int | None:
+    allowed = pdef.i2c_addresses
+    if address is None:
+        return allowed[0] if allowed else None
+    try:
+        address = int(str(address), 0)
+    except ValueError:
+        raise DesignError(f"'{address}' isn't an I2C address. Write it like 0x3C.") from None
+    if address not in allowed:
+        can = ", ".join(f"0x{a:02X}" for a in allowed) or "none listed in its part file"
+        raise DesignError(f"{pdef.name} can't use I2C address 0x{address:02X}. It can use: {can}.")
+    return address
 
 
 def _clean(name: str) -> str:

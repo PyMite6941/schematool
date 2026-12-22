@@ -14,3 +14,6 @@ groups:
   i2c: {sda: SDA, scl: SCL}
 notes:
   - Most of these modules use I2C address 0x3C.
+needs:
+  vcc: {min: 3.0, max: 5.5, ma: 30}
+i2c_addresses: [0x3C, 0x3D]

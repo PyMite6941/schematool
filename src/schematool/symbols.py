@@ -18,6 +18,7 @@ import math
 import os
 import platform
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 
 from .sexpr import QStr, find, find_all, parse
@@ -104,6 +105,12 @@ def default_symbol_dirs() -> list[Path]:
     return dirs
 
 
+@lru_cache(maxsize=None)
+def _parse_library(path: Path, mtime: int) -> list:
+    """Parse a library once per run: some are 4 MB. Callers copy before changing it."""
+    return parse(path.read_text(encoding="utf-8"))
+
+
 class SymbolLibrary:
     """Finds and caches symbols from KiCad's ``.kicad_sym`` files."""
 
@@ -116,7 +123,7 @@ class SymbolLibrary:
             for d in self.search_dirs:
                 path = d / f"{lib}.kicad_sym"
                 if path.exists():
-                    self._files[lib] = parse(path.read_text(encoding="utf-8"))
+                    self._files[lib] = _parse_library(path, path.stat().st_mtime_ns)
                     break
             else:
                 where = ", ".join(str(d) for d in self.search_dirs)

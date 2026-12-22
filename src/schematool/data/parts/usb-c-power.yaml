@@ -8,3 +8,5 @@ ties:
 extras:
   - {part: resistor, value: 5.1k, between: [CC1, gnd], why: CC1 pull-down so USB-C chargers send 5 V}
   - {part: resistor, value: 5.1k, between: [CC2, gnd], why: CC2 pull-down so USB-C chargers send 5 V}
+supplies:
+  vbus: {volts: 5, max_ma: 500}  # what any USB port gives; many chargers give more

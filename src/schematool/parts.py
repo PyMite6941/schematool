@@ -19,6 +19,10 @@ Fields a part file can have:
                  e.g. ``CSB: vdd`` (for the BME280 that selects I2C mode)
 ``extras``       small parts that always come with this part,
                  e.g. the two 5.1k resistors a USB-C power socket needs
+``supplies``     power this part gives, e.g. ``3v3: {volts: 3.3, max_ma: 300}``
+``needs``        power this part takes, e.g. ``vdd: {min: 1.71, max: 3.6, ma: 1}``;
+                 add ``optional: true`` if it can also be powered another way
+``i2c_addresses``  addresses it can have, the usual one first, e.g. ``[0x3C, 0x3D]``
 ``notes``        lines shown in the build summary
 """
 
@@ -45,6 +49,9 @@ class PartDef:
     groups: dict = field(default_factory=dict)
     ties: dict = field(default_factory=dict)
     extras: list = field(default_factory=list)
+    supplies: dict = field(default_factory=dict)
+    needs: dict = field(default_factory=dict)
+    i2c_addresses: list = field(default_factory=list)
     notes: list = field(default_factory=list)
     source: str = ""
 

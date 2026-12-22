@@ -17,3 +17,6 @@ groups:
   uart: {tx: GPIO21, rx: GPIO20}
 notes:
   - GPIO8 is also the on-board LED on most SuperMini boards.
+supplies:   # no max_ma: it depends on which regulator the seller fitted
+  3v3: {volts: 3.3}
+  5v: {volts: 5}

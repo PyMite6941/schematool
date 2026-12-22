@@ -1,6 +1,6 @@
 """Command line.
 
-    schematool build circuit.yaml [--check] [--package]
+    schematool build circuit.yaml [--check] [--strict] [--package]
     schematool scan [--all] [--json] [--require kicad>=8]
     schematool parts
     schematool show bme280
@@ -30,6 +30,8 @@ def main(argv: list[str] | None = None) -> int:
                    help="output file, or folder with --package (default: next to the YAML)")
     b.add_argument("--check", action="store_true",
                    help="ask KiCad to read the result back and confirm every connection")
+    b.add_argument("--strict", action="store_true",
+                   help="exit with code 1 if there are any warnings")
     b.add_argument("--package", action="store_true",
                    help="also write a KiCad project folder and a .zip for EasyEDA Pro, Fusion or Altium")
 
@@ -96,7 +98,9 @@ def _build(args) -> int:
         print(f"Packaged as {folder}/ and {zip_path} for import into other tools.")
     else:
         out = args.output or args.description.with_suffix(".kicad_sch")
-        print(board.write(out).summary())
+        result = board.write(out)
+        print(result.summary())
+    failed = args.strict and bool(result.warnings)
     if args.check:
         if not kicad_cli():
             print("No KiCad 7+ command-line tool (kicad-cli) found, so I skipped the check. "
@@ -106,8 +110,8 @@ def _build(args) -> int:
             print(how)
             for p in problems:
                 print("Problem: " + p)
-            return 1 if problems else 0
-    return 0
+            failed = failed or bool(problems)
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

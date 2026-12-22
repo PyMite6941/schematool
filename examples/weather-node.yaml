@@ -1,4 +1,5 @@
 # An ESP32-C3 that reads a BME280 sensor and shows it on an OLED screen.
+# schematool adds the two I2C pull-up resistors by itself.
 name: weather-node
 parts:
   mcu: esp32-c3-supermini
@@ -6,14 +7,10 @@ parts:
   screen: oled-ssd1306-i2c
   r1: {part: resistor, value: 330}
   led1: {part: led, value: blue}
-  pullup_sda: {part: resistor, value: 4.7k}
-  pullup_scl: {part: resistor, value: 4.7k}
 nets:
-  3V3: [mcu.3v3, sensor.vdd, screen.vcc, pullup_sda.a, pullup_scl.a]
+  3V3: [mcu.3v3, sensor.vdd, screen.vcc]
   GND: [mcu.gnd, sensor.gnd, screen.gnd, led1.cathode]
   LED_DRIVE: [mcu.GPIO3, r1.a]
   LED_A: [r1.b, led1.anode]
 connect:
   - mcu.i2c -> sensor.i2c -> screen.i2c
-  - pullup_sda.b -> mcu.i2c.sda
-  - pullup_scl.b -> mcu.i2c.scl

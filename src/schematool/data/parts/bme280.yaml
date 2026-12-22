@@ -18,3 +18,6 @@ extras:
 notes:
   - Wired for I2C mode at address 0x76 (CSB to VDD, SDO to GND).
   - Runs on 3.3 V. Do not connect VDD to 5 V.
+needs:
+  vdd: {min: 1.71, max: 3.6, ma: 1}
+i2c_addresses: [0x76]  # fixed by the SDO tie above

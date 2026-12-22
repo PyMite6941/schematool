@@ -17,6 +17,7 @@ Example::
 ``parts``    your name for each part, and which part it is
 ``nets``     named connections: every pin listed joins that net
 ``connect``  quick connections; ``a.i2c -> b.i2c`` joins two buses wire by wire
+``helpers``  set to false to stop schematool adding pull-ups and decoupling
 """
 
 from __future__ import annotations
@@ -48,14 +49,15 @@ def board_from_dict(data: dict, parts: PartsDB | None = None,
     else:
         for d in extra_dirs:
             parts.load_dir(d)
-    board = Board(str(data.get("name", "circuit")), parts, library)
+    board = Board(str(data.get("name", "circuit")), parts, library,
+                  helpers=bool(data.get("helpers", True)))
 
     for name, spec in (data.get("parts") or {}).items():
         if isinstance(spec, str):
             board.add(spec, name=str(name))
         elif isinstance(spec, dict) and "part" in spec:
             board.add(spec["part"], name=str(name), value=spec.get("value"),
-                      footprint=spec.get("footprint"))
+                      footprint=spec.get("footprint"), address=spec.get("address"))
         else:
             raise DesignError(f"Part '{name}' should be a part name like 'resistor', "
                               "or {part: resistor, value: 330}.")
