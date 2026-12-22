@@ -11,3 +11,8 @@ fp-info-cache
 examples/*/
 examples/*.zip
 examples/*.kicad_sch
+
+# npm
+npm/vendor/
+node_modules/
+*.tgz

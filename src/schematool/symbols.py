@@ -17,6 +17,7 @@ import copy
 import math
 import os
 import platform
+import re
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -89,7 +90,7 @@ def _collect_points(expr, xs, ys):
 def default_symbol_dirs() -> list[Path]:
     """Places where KiCad usually keeps its symbol libraries."""
     dirs: list[Path] = []
-    for var in ("SCHEMATOOL_SYMBOL_DIR", "KICAD9_SYMBOL_DIR", "KICAD8_SYMBOL_DIR",
+    for var in ("SCHEMATOOL_SYMBOL_DIR", "KICAD10_SYMBOL_DIR", "KICAD9_SYMBOL_DIR", "KICAD8_SYMBOL_DIR",
                 "KICAD7_SYMBOL_DIR", "KICAD_SYMBOL_DIR"):
         if os.environ.get(var):
             dirs.append(Path(os.environ[var]))
@@ -99,7 +100,7 @@ def default_symbol_dirs() -> list[Path]:
     elif system == "Windows":
         base = Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "KiCad"
         if base.exists():
-            for ver in sorted(base.iterdir(), reverse=True):
+            for ver in sorted(base.iterdir(), key=_version_key, reverse=True):
                 dirs.append(ver / "share" / "kicad" / "symbols")
     dirs += [Path("/usr/share/kicad/symbols"), Path("/usr/local/share/kicad/symbols")]
     return dirs
@@ -169,6 +170,17 @@ class SymbolLibrary:
         return out
 
 
+def _is_hidden(pin: list) -> bool:
+    """KiCad 7 writes ``hide``; KiCad 8 and newer write ``(hide yes)``."""
+    flag = find(pin, "hide")
+    return "hide" in pin or bool(flag and flag[1] == "yes")
+
+
+def _version_key(folder: Path) -> tuple[int, ...]:
+    """Sorts KiCad's version folders as numbers, so 10.0 is newer than 9.0."""
+    return tuple(int(n) for n in re.findall(r"\d+", folder.name))
+
+
 def _symbol_from_expr(lib_id: str, expr: list) -> Symbol:
     pins: list[Pin] = []
     for sub in find_all(expr, "symbol"):
@@ -187,7 +199,7 @@ def _symbol_from_expr(lib_id: str, expr: list) -> Symbol:
                 x=float(at[1]), y=float(at[2]),
                 angle=int(float(at[3])) if len(at) > 3 else 0,
                 length=float(length[1]) if length else 2.54,
-                hidden="hide" in pin,
+                hidden=_is_hidden(pin),
             ))
     props = {str(p[1]): str(p[2]) for p in find_all(expr, "property")}
     return Symbol(lib_id, expr, pins, props.get("Footprint", ""), props.get("Datasheet", ""))

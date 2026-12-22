@@ -13,6 +13,7 @@ import json
 import sys
 from pathlib import Path
 
+from . import __version__
 from .board import DesignError
 from .parts import PartsDB
 from .tools import check_requirement, format_table, scan
@@ -22,6 +23,7 @@ from .yamlspec import load_board
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="schematool", description="Describe a circuit, get a KiCad schematic.")
+    ap.add_argument("--version", action="version", version=f"schematool {__version__}")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     b = sub.add_parser("build", help="turn a YAML description into a .kicad_sch file")

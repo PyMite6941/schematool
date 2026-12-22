@@ -1,0 +1,27 @@
+{
+  "name": "schematool",
+  "version": "0.1.0",
+  "description": "Describe a circuit, get a KiCad schematic.",
+  "keywords": ["kicad", "schematic", "electronics", "circuit", "eda", "pcb", "cli"],
+  "author": "PyMite6941",
+  "license": "UNLICENSED",
+  "homepage": "https://github.com/PyMite6941/schematool#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/PyMite6941/schematool.git" },
+  "bugs": { "url": "https://github.com/PyMite6941/schematool/issues" },
+  "bin": { "schematool": "npm/cli.js" },
+  "engines": { "node": ">=18" },
+  "files": [
+    "npm/cli.js",
+    "npm/run.py",
+    "npm/vendor/",
+    "src/schematool/",
+    "examples/*.yaml",
+    "examples/*.py",
+    "!**/__pycache__",
+    "!**/*.pyc"
+  ],
+  "scripts": {
+    "prepack": "node npm/vendor.js",
+    "test": "node --test npm/cli.test.js"
+  }
+}

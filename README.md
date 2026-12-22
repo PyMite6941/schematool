@@ -12,10 +12,27 @@ connection is right.
 examples/weather-node.yaml  ->  schematool build  ->  weather-node.kicad_sch
 ```
 
+## Install and uninstall
+
+schematool needs [Python](https://www.python.org/downloads/) 3.10 or newer, and
+[KiCad](https://www.kicad.org/download/) for its symbols and for `--check`.
+
+| | Install | Uninstall |
+| --- | --- | --- |
+| From this folder, with pip | `pip install -e .` | `pip uninstall schematool` |
+| From this folder, with npm | `npm pack`, then `npm install -g ./schematool-0.1.0.tgz` | `npm uninstall -g schematool` |
+| KiCad on Windows | `winget install KiCad.KiCad` | `winget uninstall KiCad.KiCad` |
+
+schematool isn't on the npm registry yet. Once it is, `npm install -g schematool`
+will be enough. The npm version needs Node 18 or newer and brings its own PyYAML,
+so there is no pip step. If it can't find Python, set `SCHEMATOOL_PYTHON` to its
+full path. Use pip or npm, not both: they install the same command.
+
+Uninstalling never touches the schematics you made.
+
 ## Quick start
 
 ```bash
-pip install -e .
 schematool build examples/blink.yaml --check
 ```
 
@@ -226,6 +243,7 @@ upgrade on save.
 ```bash
 pip install -e ".[test]"
 pytest
+npm test      # the npm launcher
 ```
 
 Tests that need KiCad's symbols or `kicad-cli` are skipped if KiCad isn't
