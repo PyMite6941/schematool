@@ -54,7 +54,7 @@ each one for its version where it can, and says how it works with schematool:
 
 | Tool | How it works with schematool |
 | --- | --- |
-| KiCad 7, 8, 9 | Opens the files directly. `--check` uses it; KiCad 8+ also runs ERC |
+| KiCad 7 to 10 | Opens the files directly. `--check` uses it; KiCad 8+ also runs ERC |
 | KiCad 6 or older | Too old: can't open KiCad 7 format files |
 | EasyEDA Pro | Imports the KiCad project zip from `--package` (File > Import > KiCad) |
 | Autodesk Fusion | Imports the KiCad project (Data Panel > Upload > KiCad Design Files) |
@@ -235,7 +235,7 @@ your PATH or in KiCad's usual install folder (run `schematool scan` to see which
   connection; schematool confirms they match the description.
 - **KiCad 8 and newer:** KiCad's electrical rules check (ERC) runs too.
 
-Files are written in the KiCad 7 format, which KiCad 8 and 9 open and
+Files are written in the KiCad 7 format, which KiCad 8 to 10 open and
 upgrade on save.
 
 ## Tests
@@ -256,3 +256,7 @@ installed. The helper and warning tests always run.
 - Footprints and a first PCB, through to Gerber files for ordering boards.
 - More tools: a SPICE netlist for ngspice, and testing the EasyEDA Pro,
   Fusion and Altium imports with real files.
+
+## License
+
+[MIT](LICENSE). The npm package also includes PyYAML, which is MIT too.

@@ -98,10 +98,12 @@ def default_symbol_dirs() -> list[Path]:
     if system == "Darwin":
         dirs.append(Path("/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols"))
     elif system == "Windows":
-        base = Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "KiCad"
-        if base.exists():
-            for ver in sorted(base.iterdir(), key=_version_key, reverse=True):
-                dirs.append(ver / "share" / "kicad" / "symbols")
+        bases = [Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "KiCad"]
+        if os.environ.get("LOCALAPPDATA"):  # installed just for this user
+            bases.append(Path(os.environ["LOCALAPPDATA"]) / "Programs" / "KiCad")
+        versions = [v for base in bases if base.exists() for v in base.iterdir()]
+        for ver in sorted(versions, key=_version_key, reverse=True):
+            dirs.append(ver / "share" / "kicad" / "symbols")
     dirs += [Path("/usr/share/kicad/symbols"), Path("/usr/local/share/kicad/symbols")]
     return dirs
 

@@ -110,7 +110,9 @@ TOOLS: list[ToolSpec] = [
         paths={
             "Darwin": ["/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli",
                        "/Applications/KiCad*/KiCad.app/Contents/MacOS/kicad-cli"],
-            "Windows": [r"C:\Program Files\KiCad\*\bin\kicad-cli.exe"],
+            "Windows": [r"C:\Program Files\KiCad\*\bin\kicad-cli.exe",
+                        # "install just for me", which winget can pick too
+                        os.path.expandvars(r"%LOCALAPPDATA%\Programs\KiCad\*\bin\kicad-cli.exe")],
             "Linux": ["/usr/bin/kicad-cli", "/usr/local/bin/kicad-cli",
                       "/var/lib/flatpak/exports/bin/org.kicad.KiCad"],
         },
