@@ -1,0 +1,10 @@
+name: usb-c-power
+description: USB-C socket for 5 V power only (no data).
+symbol: Connector:USB_C_Receptacle_PowerOnly_6P
+ref: J
+aliases: {vbus: VBUS, gnd: GND, 5v: VBUS}
+ties:
+  SHIELD: gnd
+extras:
+  - {part: resistor, value: 5.1k, between: [CC1, gnd], why: CC1 pull-down so USB-C chargers send 5 V}
+  - {part: resistor, value: 5.1k, between: [CC2, gnd], why: CC2 pull-down so USB-C chargers send 5 V}

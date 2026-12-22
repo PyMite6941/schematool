@@ -1,0 +1,12 @@
+# USB-C 5 V in, 3.3 V out, with a power LED.
+name: usb-power
+parts:
+  usb: usb-c-power
+  reg: ldo-3v3
+  r1: {part: resistor, value: 1k}
+  led1: {part: led, value: red}
+nets:
+  VBUS: [usb.vbus, reg.vin]
+  3V3: [reg.vout, r1.a]
+  LED_A: [r1.b, led1.anode]
+  GND: [usb.gnd, reg.gnd, led1.cathode]

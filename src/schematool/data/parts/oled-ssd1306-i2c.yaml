@@ -1,0 +1,16 @@
+name: oled-ssd1306-i2c
+description: 0.96 inch SSD1306 OLED module, 4 pins (GND, VCC, SCL, SDA). Check the pin order on yours.
+ref: DS
+value: SSD1306 OLED
+module:
+  left: [GND, VCC, SCL, SDA]
+  right: []
+  pin_types:
+    GND: power_in
+    VCC: power_in
+    SCL: input
+aliases: {gnd: GND, vcc: VCC, 3v3: VCC}
+groups:
+  i2c: {sda: SDA, scl: SCL}
+notes:
+  - Most of these modules use I2C address 0x3C.

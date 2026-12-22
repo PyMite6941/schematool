@@ -1,0 +1,7 @@
+name: capacitor
+description: Capacitor. Smooths power; 100n next to every chip is the classic use.
+symbol: Device:C
+ref: C
+value: 100n
+footprint: Capacitor_SMD:C_0805_2012Metric
+aliases: {a: "1", b: "2"}

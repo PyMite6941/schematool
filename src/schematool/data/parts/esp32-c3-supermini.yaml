@@ -1,0 +1,19 @@
+name: esp32-c3-supermini
+description: ESP32-C3 SuperMini dev board (Wi-Fi + Bluetooth, 16 pins). Check the pin order against your board.
+ref: U
+module:
+  left: [5V, GND, 3V3, GPIO4, GPIO3, GPIO2, GPIO1, GPIO0]
+  right: [GPIO5, GPIO6, GPIO7, GPIO8, GPIO9, GPIO10, GPIO20, GPIO21]
+  pin_types:
+    5V: passive
+    GND: passive
+    3V3: power_out
+aliases:
+  gnd: GND
+  3v3: 3V3
+  5v: 5V
+groups:
+  i2c: {sda: GPIO8, scl: GPIO9}
+  uart: {tx: GPIO21, rx: GPIO20}
+notes:
+  - GPIO8 is also the on-board LED on most SuperMini boards.

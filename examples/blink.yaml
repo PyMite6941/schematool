@@ -1,0 +1,12 @@
+# A Pico that blinks an LED and reads a button.
+name: blink
+parts:
+  mcu: pico
+  r1: {part: resistor, value: 330}
+  led1: {part: led, value: green}
+  btn: button
+nets:
+  LED_DRIVE: [mcu.GP15, r1.a]
+  LED_A: [r1.b, led1.anode]
+  BUTTON: [mcu.GP14, btn.a]
+  GND: [led1.cathode, btn.b, mcu.gnd]
