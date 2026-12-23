@@ -4,14 +4,10 @@ import pytest
 
 from schematool import Board, DesignError, load_board
 from schematool.sexpr import dumps, parse
-from schematool.symbols import default_symbol_dirs
 from schematool.verify import kicad_cli, netlist_problems
 
 EXAMPLES = Path(__file__).parent.parent / "examples"
 needs_kicad = pytest.mark.skipif(kicad_cli() is None, reason="kicad-cli not installed")
-needs_symbols = pytest.mark.skipif(
-    not any((d / "Device.kicad_sym").exists() for d in default_symbol_dirs()),
-    reason="KiCad's symbol libraries not found; install KiCad or set SCHEMATOOL_SYMBOL_DIR")
 
 
 def test_sexpr_round_trip():
@@ -19,7 +15,6 @@ def test_sexpr_round_trip():
     assert parse(dumps(parse(text))) == parse(text)
 
 
-@needs_symbols
 @pytest.mark.parametrize("name", ["blink", "weather-node", "usb-power"])
 def test_examples_build(tmp_path, name):
     board = load_board(EXAMPLES / f"{name}.yaml")
@@ -37,7 +32,6 @@ def test_kicad_sees_every_connection(tmp_path, name):
     assert netlist_problems(board.build(), out) == []
 
 
-@needs_symbols
 def test_bus_connect_names_nets():
     b = Board("t")
     mcu = b.add("pico")
@@ -47,7 +41,6 @@ def test_bus_connect_names_nets():
     assert {"I2C_SDA", "I2C_SCL"} <= names
 
 
-@needs_symbols
 def test_bme280_extras_and_ties():
     b = Board("t")
     b.add("bme280")
@@ -60,7 +53,6 @@ def test_bme280_extras_and_ties():
     assert csb is vdd
 
 
-@needs_symbols
 def test_power_flag_added_when_nothing_drives_ground():
     b = Board("t")
     s = b.add("bme280")
@@ -68,7 +60,6 @@ def test_power_flag_added_when_nothing_drives_ground():
     assert "GND" in b.build().power_flags
 
 
-@needs_symbols
 def test_friendly_errors():
     b = Board("t")
     r = b.add("resistor")
@@ -81,7 +72,6 @@ def test_friendly_errors():
         b.connect(mcu.i2c, r.a)
 
 
-@needs_symbols
 def test_same_name_twice_joins_nets():
     b = Board("t")
     r1, r2 = b.add("resistor"), b.add("resistor")
@@ -91,7 +81,6 @@ def test_same_name_twice_joins_nets():
     assert len(gnd.nodes) == 2
 
 
-@needs_symbols
 def test_two_names_on_one_net_is_an_error():
     b = Board("t")
     r = b.add("resistor")
@@ -100,7 +89,6 @@ def test_two_names_on_one_net_is_an_error():
         b.net("B", r.a)
 
 
-@needs_symbols
 def test_package_writes_project_and_zip(tmp_path):
     import zipfile
     from schematool.package import write_package

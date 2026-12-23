@@ -181,7 +181,7 @@ Runner = Callable[[list[str]], str]
 
 def _default_run(args: list[str]) -> str:
     try:
-        r = subprocess.run(args, capture_output=True, text=True, timeout=20)
+        r = subprocess.run(args, capture_output=True, encoding="utf-8", errors="replace", timeout=20)
         return (r.stdout or "") + (r.stderr or "")
     except (OSError, subprocess.TimeoutExpired):
         return ""

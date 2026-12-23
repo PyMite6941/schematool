@@ -7,7 +7,9 @@ name = "schematool"
 version = "0.1.0"
 description = "Describe a circuit, get a KiCad schematic."
 readme = "README.md"
-license = {text = "MIT"}
+license = {text = "MIT AND CC-BY-SA-4.0"}
+authors = [{name = "PyMite6941"}]
+keywords = ["kicad", "schematic", "electronics", "circuit", "eda", "pcb"]
 requires-python = ">=3.10"
 dependencies = ["PyYAML>=6"]
 
@@ -17,8 +19,12 @@ test = ["pytest>=7"]
 [project.scripts]
 schematool = "schematool.cli:main"
 
+[project.urls]
+Homepage = "https://github.com/PyMite6941/schematool"
+Issues = "https://github.com/PyMite6941/schematool/issues"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-schematool = ["data/parts/*.yaml"]
+schematool = ["data/*.yaml", "data/parts/*.yaml", "data/symbols/*"]

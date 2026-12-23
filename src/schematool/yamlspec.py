@@ -69,6 +69,9 @@ def board_from_dict(data: dict, parts: PartsDB | None = None,
 
     for line in data.get("connect") or []:
         if isinstance(line, dict):  # {from: a, to: b, name: X}
+            if "from" not in line or "to" not in line:
+                raise DesignError(f"Connection {line} needs both 'from' and 'to', "
+                                  "or write it as 'a.pin -> b.pin'.")
             board.connect(_ref(board, line["from"]), _ref(board, line["to"]), line.get("name"))
             continue
         bits = [b.strip() for b in str(line).replace("<->", "->").split("->")]

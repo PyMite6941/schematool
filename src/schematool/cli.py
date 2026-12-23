@@ -1,5 +1,6 @@
 """Command line.
 
+    schematool init [circuit.yaml]
     schematool build circuit.yaml [--check] [--strict] [--package]
     schematool scan [--all] [--json] [--require kicad>=8]
     schematool parts
@@ -10,8 +11,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 from pathlib import Path
+
+import yaml
 
 from . import __version__
 from .board import DesignError
@@ -22,9 +26,15 @@ from .yamlspec import load_board
 
 
 def main(argv: list[str] | None = None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):  # a console that can't show a letter prints ? instead of crashing
+            stream.reconfigure(errors="replace")
     ap = argparse.ArgumentParser(prog="schematool", description="Describe a circuit, get a KiCad schematic.")
     ap.add_argument("--version", action="version", version=f"schematool {__version__}")
     sub = ap.add_subparsers(dest="cmd", required=True)
+
+    i = sub.add_parser("init", help="write a small example circuit to start from")
+    i.add_argument("file", type=Path, nargs="?", default=Path("circuit.yaml"))
 
     b = sub.add_parser("build", help="turn a YAML description into a .kicad_sch file")
     b.add_argument("description", type=Path)
@@ -49,6 +59,8 @@ def main(argv: list[str] | None = None) -> int:
 
     args = ap.parse_args(argv)
     try:
+        if args.cmd == "init":
+            return _init(args)
         if args.cmd == "scan":
             return _scan(args)
         if args.cmd == "parts":
@@ -64,10 +76,30 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  {k:10} -> bus {v}")
             return 0
         return _build(args)
-    except (DesignError, KeyError, ValueError, FileNotFoundError) as e:
+    except yaml.YAMLError as e:
+        mark = getattr(e, "problem_mark", None)
+        where = f" near line {mark.line + 1}" if mark else ""
+        msg = f"{args.description if 'description' in args else 'A part file'} isn't valid YAML{where}: " \
+              f"{getattr(e, 'problem', None) or e}. Check the brackets, colons and spaces there."
+    except OSError as e:
+        msg = f"{e.strerror or e}: {e.filename}" if e.filename else str(e)
+    except subprocess.TimeoutExpired:
+        msg = "KiCad took too long to answer. Try again, or build without --check."
+    except (DesignError, KeyError, ValueError, RuntimeError) as e:
         msg = e.args[0] if e.args else str(e)
-        print(f"schematool: {msg}", file=sys.stderr)
-        return 2
+    print(f"schematool: {msg}", file=sys.stderr)
+    return 2
+
+
+def _init(args) -> int:
+    starter = Path(__file__).parent / "data" / "starter.yaml"
+    try:
+        with args.file.open("x", encoding="utf-8") as f:  # "x" never overwrites
+            f.write(starter.read_text(encoding="utf-8"))
+    except FileExistsError:
+        raise DesignError(f"{args.file} already exists, so I left it alone. Pick another name.") from None
+    print(f"Wrote {args.file}. Next: schematool build {args.file}")
+    return 0
 
 
 def _scan(args) -> int:

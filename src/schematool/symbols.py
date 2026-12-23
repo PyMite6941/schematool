@@ -24,6 +24,9 @@ from pathlib import Path
 
 from .sexpr import QStr, find, find_all, parse
 
+# the few symbols the built-in parts use, so drawing works without KiCad
+BUNDLED_DIR = Path(__file__).parent / "data" / "symbols"
+
 GRID = 1.27  # KiCad's standard schematic grid, in millimetres
 
 
@@ -88,9 +91,12 @@ def _collect_points(expr, xs, ys):
 
 
 def default_symbol_dirs() -> list[Path]:
-    """Places where KiCad usually keeps its symbol libraries."""
+    """Your own folder if you set one, then schematool's copies, then KiCad's folders."""
     dirs: list[Path] = []
-    for var in ("SCHEMATOOL_SYMBOL_DIR", "KICAD10_SYMBOL_DIR", "KICAD9_SYMBOL_DIR", "KICAD8_SYMBOL_DIR",
+    if os.environ.get("SCHEMATOOL_SYMBOL_DIR"):
+        dirs.append(Path(os.environ["SCHEMATOOL_SYMBOL_DIR"]))
+    dirs.append(BUNDLED_DIR)
+    for var in ("KICAD10_SYMBOL_DIR", "KICAD9_SYMBOL_DIR", "KICAD8_SYMBOL_DIR",
                 "KICAD7_SYMBOL_DIR", "KICAD_SYMBOL_DIR"):
         if os.environ.get(var):
             dirs.append(Path(os.environ[var]))
@@ -119,28 +125,24 @@ class SymbolLibrary:
 
     def __init__(self, search_dirs: list[Path] | None = None):
         self.search_dirs = [Path(d) for d in (search_dirs or default_symbol_dirs())]
-        self._files: dict[str, list] = {}
-
-    def _lib_expr(self, lib: str) -> list:
-        if lib not in self._files:
-            for d in self.search_dirs:
-                path = d / f"{lib}.kicad_sym"
-                if path.exists():
-                    self._files[lib] = _parse_library(path, path.stat().st_mtime_ns)
-                    break
-            else:
-                where = ", ".join(str(d) for d in self.search_dirs)
-                raise FileNotFoundError(
-                    f"Couldn't find the KiCad library '{lib}.kicad_sym'. I looked in: {where}. "
-                    "Set SCHEMATOOL_SYMBOL_DIR to your KiCad 'symbols' folder."
-                )
-        return self._files[lib]
 
     def _raw(self, lib: str, name: str) -> list:
-        for sym in find_all(self._lib_expr(lib), "symbol"):
-            if sym[1] == name:
-                return sym
-        raise KeyError(f"KiCad library '{lib}' has no symbol called '{name}'.")
+        full_library = False
+        for d in self.search_dirs:
+            path = d / f"{lib}.kicad_sym"
+            if not path.exists():
+                continue
+            full_library |= d != BUNDLED_DIR
+            for sym in find_all(_parse_library(path, path.stat().st_mtime_ns), "symbol"):
+                if sym[1] == name:
+                    return sym
+        if full_library:
+            raise KeyError(f"KiCad library '{lib}' has no symbol called '{name}'.")
+        where = ", ".join(str(d) for d in self.search_dirs if d != BUNDLED_DIR)
+        raise KeyError(
+            f"The symbol '{lib}:{name}' doesn't come with schematool, and I couldn't find KiCad's "
+            f"'{lib}' library. Install KiCad, or set SCHEMATOOL_SYMBOL_DIR to its 'symbols' folder. "
+            f"I looked in: {where}.")
 
     def load(self, lib_id: str) -> Symbol:
         lib, name = lib_id.split(":", 1)

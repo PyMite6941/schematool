@@ -14,30 +14,34 @@ examples/weather-node.yaml  ->  schematool build  ->  weather-node.kicad_sch
 
 ## Install and uninstall
 
-schematool needs [Python](https://www.python.org/downloads/) 3.10 or newer, and
-[KiCad](https://www.kicad.org/download/) for its symbols and for `--check`.
+schematool runs on Windows, macOS and Linux. It needs
+[Python](https://www.python.org/downloads/) 3.10 or newer.
 
-| | Install | Uninstall |
+| With | Install | Uninstall |
 | --- | --- | --- |
-| From this folder, with pip | `pip install -e .` | `pip uninstall schematool` |
-| From this folder, with npm | `npm pack`, then `npm install -g ./schematool-0.1.0.tgz` | `npm uninstall -g schematool` |
-| KiCad on Windows | `winget install KiCad.KiCad` | `winget uninstall KiCad.KiCad` |
+| npm (Node 18+) | `npm install -g schematool` | `npm uninstall -g schematool` |
+| pipx | `pipx install schematool` | `pipx uninstall schematool` |
+| pip, from a copy of this repo | `pip install -e .` | `pip uninstall schematool` |
 
-schematool isn't on the npm registry yet. Once it is, `npm install -g schematool`
-will be enough. The npm version needs Node 18 or newer and brings its own PyYAML,
-so there is no pip step. If it can't find Python, set `SCHEMATOOL_PYTHON` to its
-full path. Use pip or npm, not both: they install the same command.
+> **Not released yet.** Until the first release, only the last row works.
 
-Uninstalling never touches the schematics you made.
+Pick one: they all install the same command. If the npm version can't find
+Python, set `SCHEMATOOL_PYTHON` to its full path. Uninstalling never touches
+the schematics you made.
+
+[KiCad](https://www.kicad.org/download/) is optional. Without it you can still
+draw circuits with every built-in part. You need it to open the result, to use
+`--check`, and for your own parts that use other KiCad symbols.
 
 ## Quick start
 
 ```bash
-schematool build examples/blink.yaml --check
+schematool init                       # writes circuit.yaml, a small example
+schematool build circuit.yaml --check
 ```
 
-That writes `examples/blink.kicad_sch`. Open it in KiCad, or run the
-command with `--check` and KiCad's command-line tool reads it back for you.
+That writes `circuit.kicad_sch`. Open it in KiCad. With `--check`, KiCad's
+command-line tool also reads it back to confirm every connection.
 
 Other commands:
 
@@ -223,8 +227,9 @@ always come with it).
    compare it with what we meant.
 
 Symbols come from KiCad's own libraries, so the result looks like a
-hand-drawn schematic. schematool looks for them in the usual install folders;
-set `SCHEMATOOL_SYMBOL_DIR` if yours are somewhere else.
+hand-drawn schematic. The ones the built-in parts use come with schematool. For
+any others it looks in KiCad's usual install folders; set
+`SCHEMATOOL_SYMBOL_DIR` if yours are somewhere else.
 
 ## Checking
 
@@ -246,8 +251,9 @@ pytest
 npm test      # the npm launcher
 ```
 
-Tests that need KiCad's symbols or `kicad-cli` are skipped if KiCad isn't
-installed. The helper and warning tests always run.
+Tests that need `kicad-cli` are skipped if KiCad isn't installed. GitHub runs
+everything on Windows, macOS and Linux, and with KiCad 8, 9 and 10. To publish a
+new version, see [RELEASING.md](https://github.com/PyMite6941/schematool/blob/main/RELEASING.md).
 
 ## What's next
 
@@ -259,4 +265,8 @@ installed. The helper and warning tests always run.
 
 ## License
 
-[MIT](LICENSE). The npm package also includes PyYAML, which is MIT too.
+schematool is [MIT](https://github.com/PyMite6941/schematool/blob/main/LICENSE).
+The KiCad symbols that come with it are
+[CC-BY-SA 4.0](https://github.com/PyMite6941/schematool/blob/main/src/schematool/data/symbols/LICENSE.md),
+with an exception that leaves the schematics you make free of any conditions.
+The npm package also includes PyYAML, which is MIT.

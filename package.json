@@ -4,7 +4,7 @@
   "description": "Describe a circuit, get a KiCad schematic.",
   "keywords": ["kicad", "schematic", "electronics", "circuit", "eda", "pcb", "cli"],
   "author": "PyMite6941",
-  "license": "MIT",
+  "license": "(MIT AND CC-BY-SA-4.0)",
   "homepage": "https://github.com/PyMite6941/schematool#readme",
   "repository": { "type": "git", "url": "git+https://github.com/PyMite6941/schematool.git" },
   "bugs": { "url": "https://github.com/PyMite6941/schematool/issues" },

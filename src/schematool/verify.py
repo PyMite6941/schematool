@@ -30,7 +30,7 @@ def kicad_cli() -> str | None:
 
 
 def _run(args: list[str]) -> subprocess.CompletedProcess:
-    return subprocess.run(args, capture_output=True, text=True, timeout=120)
+    return subprocess.run(args, capture_output=True, encoding="utf-8", errors="replace", timeout=120)
 
 
 def kicad_nets(sch: Path) -> dict[str, set[tuple[str, str]]]:
